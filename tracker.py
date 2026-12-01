@@ -8,8 +8,11 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 
 # ==================== QUICK SETTINGS ====================
-AVENGERS_DATE = "20261224"
-THEATRE_NAME = "PVR: Palazzo, The Nexus Vijaya Mall"
+PALAZZO_DATE = "20261224"
+PALAZZO_THEATRE = "PVR: Palazzo, The Nexus Vijaya Mall"
+
+VR_DATE = "20261222"
+VR_THEATRE = "PVR: VR Chennai, Anna Nagar"
 # ========================================================
 
 # Pulled securely from GitHub Repository Secrets
@@ -18,10 +21,17 @@ DEFAULT_CHAT_ID = os.environ["CHAT_ID"]
 
 MOVIES = [
     {
-        "name": "Avengers: Doomsday",
-        "date": AVENGERS_DATE,
-        "theatre": THEATRE_NAME,
-        "url": f"https://in.bookmyshow.com/movies/chennai/avengers-doomsday/buytickets/ET00526306/{AVENGERS_DATE}?etCodes=ET00526306&language=english&refEventCode=ET00526306",
+        "name": "Avengers: Doomsday (Palazzo)",
+        "date": PALAZZO_DATE,
+        "theatre": PALAZZO_THEATRE,
+        "url": f"https://in.bookmyshow.com/movies/chennai/avengers-doomsday/buytickets/ET00526306/{PALAZZO_DATE}?etCodes=ET00526306&language=english&refEventCode=ET00526306",
+        "chat_id": DEFAULT_CHAT_ID,
+    },
+    {
+        "name": "Avengers: Doomsday (VR Mall)",
+        "date": VR_DATE,
+        "theatre": VR_THEATRE,
+        "url": f"https://in.bookmyshow.com/movies/chennai/avengers-doomsday/buytickets/ET00526306/{VR_DATE}?etCodes=ET00526306&language=english&refEventCode=ET00526306",
         "chat_id": DEFAULT_CHAT_ID,
     },
 ]
@@ -155,7 +165,7 @@ if __name__ == "__main__":
     utc_minute = int(time.strftime('%M', time.gmtime()))
     ist_minute = (utc_minute + 30) % 60
     if ist_minute < 5:
-        tracked = "\n".join([f"• *{m['name']}* (`{m['date']}`)" for m in MOVIES])
-        send_alert(f"ℹ️ *Hourly Status:* Scanning every 5 mins for `{THEATRE_NAME}`:\n{tracked}")
+        tracked = "\n".join([f"• *{m['name']}* (`{m['date']}`) at `{m['theatre']}`" for m in MOVIES])
+        send_alert(f"ℹ️ *Hourly Status:* Scanning every 5 mins:\n{tracked}")
 
     check_all_movies()
