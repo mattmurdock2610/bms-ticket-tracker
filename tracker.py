@@ -11,7 +11,7 @@ from selenium.webdriver.common.keys import Keys
 PALAZZO_DATE = "20261224"
 PALAZZO_THEATRE = "PVR: Palazzo, The Nexus Vijaya Mall"
 
-VR_DATE = "20261222"
+VR_DATE = "20261224"
 VR_THEATRE = "PVR: VR Chennai, Anna Nagar"
 # ========================================================
 
