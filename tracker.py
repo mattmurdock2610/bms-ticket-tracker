@@ -84,6 +84,10 @@ def check_single_movie(driver, movie):
         print(f"⏳ Redirected! BookMyShow bounced {name} to {final_url}. {target_date} is not open yet.")
         return False
 
+    if "et00526306" not in final_url.lower() or "language=english" not in final_url.lower():
+        print(f"⏳ Language redirect! BookMyShow bounced {name} to {final_url}. English is not open yet.")
+        return False
+
     try:
         driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
         time.sleep(1)
