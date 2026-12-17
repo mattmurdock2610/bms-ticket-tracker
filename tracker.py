@@ -8,7 +8,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 
 # ==================== QUICK SETTINGS ====================
-PALAZZO_DATE = "20261224"
+PALAZZO_DATE = "20261221"
 PALAZZO_THEATRE = "PVR: Palazzo, The Nexus Vijaya Mall"
 
 VR_DATE = "20261224"
