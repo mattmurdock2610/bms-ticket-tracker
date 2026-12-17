@@ -97,13 +97,13 @@ def check_single_movie(driver, movie):
     except Exception:
         pass
 
-    # Verify the actual visible page header is English (catches silent fallbacks without URL change)
+    # Print the actual movie title & format (skipping top navbar lines)
     initial_text = driver.find_element(By.TAG_NAME, "body").text
-    header_lines = [l.strip() for l in initial_text.splitlines() if l.strip()][:12]
-    header_joined = " | ".join(header_lines)
-    print(f"🧾 Rendered Header: {header_joined[:250]}")
+    all_lines = [l.strip() for l in initial_text.splitlines() if l.strip()]
+    movie_lines = [l for l in all_lines if "avengers" in l.lower() or "english" in l.lower() or "tamil" in l.lower()][:5]
+    print(f"🧾 Movie/Format Lines: {' | '.join(movie_lines)}")
 
-    if "(english)" not in initial_text.lower() or "(tamil)" in header_joined.lower():
+    if "(english)" not in initial_text.lower() or any("(tamil)" in l.lower() for l in movie_lines):
         print(f"⏳ Silent language fallback! Page did not render English shows for {name} on {target_date}.")
         return False
 
@@ -114,22 +114,29 @@ def check_single_movie(driver, movie):
 
     for step in range(100):
         raw_text = driver.find_element(By.TAG_NAME, "body").text
-        normalized_text = re.sub(r'\s+', ' ', raw_text)
+        lines = [l.strip() for l in raw_text.splitlines() if l.strip()]
 
-        for line in raw_text.splitlines():
-            clean_line = line.strip()
-            if clean_line:
-                seen_lines.add(clean_line)
+        for line in lines:
+            seen_lines.add(line)
 
-        if target_lower in normalized_text.lower():
-            alert_msg = (
-                f"🚨 *TICKETS ARE OPEN: {name} ({target_date})!* 🚨\n\n"
-                f"`{theatre_name}` has started bookings!\n\n"
-                f"👉 [Book Now]({target_url})"
-            )
-            print(f"✅ Found '{theatre_name}' for {name} at scroll step {step}!")
-            send_alert(alert_msg, chat_id=chat_id)
-            return True
+        for idx, line in enumerate(lines):
+            if target_lower in line.lower():
+                context_lines = lines[idx : idx + 10]
+                context_joined = " | ".join(context_lines)
+                print(f"🔎 Matched '{theatre_name}' at step {step}. Context: {context_joined}")
+
+                # Confirm actual showtimes (e.g., 10:05 AM, 01:35 PM) exist under this theatre
+                if re.search(r"\b\d{1,2}:\d{2}\s*(AM|PM)\b", context_joined, re.IGNORECASE):
+                    alert_msg = (
+                        f"🚨 *TICKETS ARE OPEN: {name} ({target_date})!* 🚨\n\n"
+                        f"`{theatre_name}` has started bookings!\n\n"
+                        f"👉 [Book Now]({target_url})"
+                    )
+                    print(f"✅ Confirmed showtimes for '{theatre_name}'!")
+                    send_alert(alert_msg, chat_id=chat_id)
+                    return True
+                else:
+                    print(f"⚠️ '{theatre_name}' appeared without showtimes — ignoring false positive.")
 
         driver.execute_script("window.scrollBy(0, 1200);")
         time.sleep(1)
@@ -144,7 +151,7 @@ def check_single_movie(driver, movie):
         last_scroll_y = current_y
 
     sample_theatres = [l for l in seen_lines if any(k in l.lower() for k in ["pvr", "inox", "ags", "multiplex", "cinemas", "mall"])]
-    print(f"⏳ Scrolled {step + 1} steps. '{theatre_name}' not found for {name} on {target_date}.")
+    print(f"⏳ Scrolled {step + 1} steps. '{theatre_name}' with showtimes not found for {name} on {target_date}.")
     print(f"📊 Total unique text lines rendered: {len(seen_lines)}")
     print(f"🎬 Sample venues seen: {sample_theatres[:8]}")
     return False
