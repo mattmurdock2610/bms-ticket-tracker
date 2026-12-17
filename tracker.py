@@ -39,14 +39,17 @@ MOVIES = [
 def send_alert(message, chat_id=DEFAULT_CHAT_ID):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     payload = {"chat_id": chat_id, "text": message, "parse_mode": "Markdown"}
-    try:
-        response = requests.post(url, json=payload, timeout=15)
-        if response.status_code == 200:
-            print("🚀 Telegram alert sent successfully!")
-        else:
-            print(f"❌ Failed to send Telegram alert: {response.text}")
-    except Exception as e:
-        print(f"❌ Network error: {e}")
+    for attempt in range(1, 4):
+        try:
+            response = requests.post(url, json=payload, timeout=15)
+            if response.status_code == 200:
+                print("🚀 Telegram alert sent successfully!")
+                return
+            else:
+                print(f"❌ Failed to send Telegram alert (attempt {attempt}): {response.text}")
+        except Exception as e:
+            print(f"❌ Network error (attempt {attempt}/3): {e}")
+        time.sleep(2)
 
 def get_chrome_major_version():
     try:
@@ -57,8 +60,8 @@ def get_chrome_major_version():
             print(f"🔎 Detected Chrome major version: {version}")
             return version
     except Exception as e:
-        print(f"⚠️ Could not auto-detect Chrome version ({e}), defaulting to 157.")
-    return 157
+        print(f"⚠️ Could not auto-detect Chrome version ({e}), defaulting to 158.")
+    return 158
 
 def check_single_movie(driver, movie):
     name = movie["name"]
@@ -93,6 +96,16 @@ def check_single_movie(driver, movie):
         time.sleep(1)
     except Exception:
         pass
+
+    # Verify the actual visible page header is English (catches silent fallbacks without URL change)
+    initial_text = driver.find_element(By.TAG_NAME, "body").text
+    header_lines = [l.strip() for l in initial_text.splitlines() if l.strip()][:12]
+    header_joined = " | ".join(header_lines)
+    print(f"🧾 Rendered Header: {header_joined[:250]}")
+
+    if "(english)" not in initial_text.lower() or "(tamil)" in header_joined.lower():
+        print(f"⏳ Silent language fallback! Page did not render English shows for {name} on {target_date}.")
+        return False
 
     target_lower = theatre_name.lower()
     seen_lines = set()
